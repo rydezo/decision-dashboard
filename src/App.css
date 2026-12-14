@@ -1,3 +1,156 @@
+.dashboard {
+  width: min(760px, 100%);
+  margin: 0 auto;
+  padding: 32px 24px;
+  box-sizing: border-box;
+  text-align: left;
+}
+
+.dashboard h1 {
+  margin: 0 0 8px;
+}
+
+.activity-form {
+  display: grid;
+  gap: 16px;
+  margin-top: 28px;
+}
+
+.activity-name-label,
+.rating-heading {
+  color: var(--text-h);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.activity-form input[type="text"] {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  box-sizing: border-box;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text-h);
+  background: var(--bg);
+  font: inherit;
+}
+
+.ratings-fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.ratings-fieldset legend {
+  padding: 0 6px;
+  font-size: 14px;
+}
+
+.ratings-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 18px 24px;
+}
+
+.rating-control {
+  display: grid;
+  gap: 8px;
+}
+
+.rating-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.rating-heading output {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.rating-control input {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+.activity-form button {
+  justify-self: start;
+  min-height: 42px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 4px;
+  color: white;
+  background: var(--accent);
+  font: inherit;
+  cursor: pointer;
+}
+
+.activity-form button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.activities-section {
+  margin-top: 36px;
+}
+
+.activities-section h2 {
+  margin-bottom: 16px;
+}
+
+.empty-state {
+  font-size: 15px;
+}
+
+.activity-list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.activity-item {
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.activity-item h3 {
+  margin: 0 0 12px;
+  color: var(--text-h);
+  font-size: 18px;
+}
+
+.activity-ratings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 10px 16px;
+  margin: 0;
+}
+
+.saved-rating dt {
+  font-size: 13px;
+}
+
+.saved-rating dd {
+  margin: 2px 0 0;
+  color: var(--text-h);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+@media (max-width: 520px) {
+  .dashboard {
+    padding: 24px 16px;
+  }
+
+  .ratings-grid {
+    grid-template-columns: 1fr;
+  }
+}
 .counter {
   font-size: 16px;
   padding: 5px 10px;
