@@ -1,82 +1,210 @@
-// app component
 import { useState } from "react";
 import type { Activity } from "./types";
 import "./App.css";
 
 const ratingOptions = [
-  { key: "enjoyment", label: "Enjoyment" },
+  { key: "enjoyment", label: "Enjoyment", inverse: false },
+  { key: "productivity", label: "Productivity", inverse: false },
+  { key: "cost", label: "Cost", inverse: true },
+  { key: "time", label: "Time required", inverse: true },
+  { key: "energy", label: "Energy required", inverse: true },
+] as const;
+
+const priorityOptions = [
   { key: "productivity", label: "Productivity" },
-  { key: "cost", label: "Cost" },
-  { key: "time", label: "Time required" },
-  { key: "energy", label: "Energy required" },
+  { key: "enjoyment", label: "Enjoyment" },
+  { key: "cost", label: "Low cost" },
+  { key: "time", label: "Low time" },
+  { key: "energy", label: "Low energy" },
 ] as const;
 
 type RatingKey = (typeof ratingOptions)[number]["key"];
 type Ratings = Pick<Activity, RatingKey>;
+type Priorities = Record<RatingKey, number>;
 
 const initialRatings: Ratings = {
-  enjoyment: 3,
-  productivity: 3,
-  cost: 3,
-  time: 3,
-  energy: 3,
+  enjoyment: 5,
+  productivity: 5,
+  cost: 5,
+  time: 5,
+  energy: 5,
 };
+
+const initialPriorities: Priorities = {
+  productivity: 80,
+  enjoyment: 60,
+  cost: 90,
+  time: 70,
+  energy: 50,
+};
+
+function getFitScore(activity: Activity, key: RatingKey) {
+  const rating = activity[key];
+  const option = ratingOptions.find((item) => item.key === key);
+  return option?.inverse ? 11 - rating : rating;
+}
+
+function getMatch(activity: Activity, priorities: Priorities) {
+  const totalPriority = priorityOptions.reduce(
+    (total, { key }) => total + priorities[key],
+    0,
+  );
+
+  if (totalPriority === 0) {
+    const averageFit =
+      priorityOptions.reduce(
+        (total, { key }) => total + getFitScore(activity, key),
+        0,
+      ) / priorityOptions.length;
+    return Math.round(averageFit * 10);
+  }
+
+  const weightedFit = priorityOptions.reduce(
+    (total, { key }) => total + getFitScore(activity, key) * priorities[key],
+    0,
+  );
+
+  return Math.round((weightedFit / (totalPriority * 10)) * 100);
+}
 
 function App() {
   const [activityName, setActivityName] = useState("");
   const [activities, setActivities] = useState<Activity[]>([]);
-  const [ratings, setRatings] = useState<Ratings>(initialRatings);
+  const [ratings, setRatings] = useState<Ratings>({ ...initialRatings });
+  const [priorities, setPriorities] = useState<Priorities>({
+    ...initialPriorities,
+  });
+
+  const rankedActivities = activities
+    .map((activity) => ({ ...activity, match: getMatch(activity, priorities) }))
+    .sort((first, second) => second.match - first.match);
+  const recommendation = rankedActivities[0];
+
+  function addActivity(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const name = activityName.trim();
+    if (!name) return;
+
+    setActivities((currentActivities) => [
+      ...currentActivities,
+      { id: Date.now(), name, ...ratings },
+    ]);
+    setActivityName("");
+    setRatings({ ...initialRatings });
+  }
+
+  function removeActivity(id: number) {
+    setActivities((currentActivities) =>
+      currentActivities.filter((activity) => activity.id !== id),
+    );
+  }
 
   return (
     <main className="dashboard">
-      <h1>Decision Dashboard</h1>
-      <p>What should I do?</p>
+      <header className="page-header">
+        <div className="brand-mark" aria-hidden="true">
+          <span />
+          <span />
+          <span />
+        </div>
+        <span className="eyebrow">YOUR PERSONAL DECISION TOOL</span>
+        <h1>Make your next move.</h1>
+        <p>Weigh your options. Find what feels right for right now.</p>
+      </header>
 
-      <form
-        className="activity-form"
-        onSubmit={(event) => {
-          event.preventDefault();
-          const name = activityName.trim();
-          if (!name) return;
+      <div className="workspace">
+        <section className="panel activity-panel" aria-labelledby="add-title">
+          <div className="section-heading">
+            <div className="step-number">01</div>
+            <div>
+              <h2 id="add-title">Add your options</h2>
+              <p>Rate each activity from 1 to 10.</p>
+            </div>
+          </div>
 
-          setActivities((currentActivities) => [
-            ...currentActivities,
-            { id: Date.now(), name, ...ratings },
-          ]);
-          setActivityName("");
-          setRatings(initialRatings);
-        }}
-      >
-        <label className="activity-name-label" htmlFor="activity-name">
-          Activity
-        </label>
-        <input
-          id="activity-name"
-          type="text"
-          placeholder="Enter an activity"
-          value={activityName}
-          onChange={(event) => setActivityName(event.target.value)}
-        />
+          <form className="activity-form" onSubmit={addActivity}>
+            <label className="field-label" htmlFor="activity-name">
+              Activity name
+            </label>
+            <input
+              id="activity-name"
+              type="text"
+              placeholder="e.g. Go to the gym"
+              value={activityName}
+              onChange={(event) => setActivityName(event.target.value)}
+            />
 
-        <fieldset className="ratings-fieldset">
-          <legend>Rate each from 1 (low) to 5 (high)</legend>
-          <div className="ratings-grid">
-            {ratingOptions.map(({ key, label }) => (
-              <label className="rating-control" key={key}>
-                <span className="rating-heading">
-                  {label}
-                  <output htmlFor={`rating-${key}`}>{ratings[key]}</output>
+            <fieldset className="ratings-fieldset">
+              <legend>Your ratings</legend>
+              <div className="ratings-grid">
+                {ratingOptions.map(({ key, label, inverse }) => (
+                  <label className="rating-control" key={key}>
+                    <span className="rating-heading">
+                      <span>
+                        {label}
+                        {inverse && (
+                          <span className="rating-hint"> · less is better</span>
+                        )}
+                      </span>
+                      <output htmlFor={`rating-${key}`}>{ratings[key]}</output>
+                    </span>
+                    <input
+                      id={`rating-${key}`}
+                      type="range"
+                      min="1"
+                      max="10"
+                      step="1"
+                      value={ratings[key]}
+                      onChange={(event) =>
+                        setRatings((currentRatings) => ({
+                          ...currentRatings,
+                          [key]: Number(event.target.value),
+                        }))
+                      }
+                    />
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+
+            <button
+              className="primary-button"
+              type="submit"
+              disabled={!activityName.trim()}
+            >
+              <span aria-hidden="true">+</span> Add activity
+            </button>
+          </form>
+        </section>
+
+        <section className="panel priorities-panel" aria-labelledby="priority-title">
+          <div className="section-heading">
+            <div className="step-number">02</div>
+            <div>
+              <h2 id="priority-title">What matters to you right now?</h2>
+              <p>Give more weight to what you need today.</p>
+            </div>
+          </div>
+
+          <div className="priorities-list">
+            {priorityOptions.map(({ key, label }) => (
+              <label className="priority-control" key={key}>
+                <span className="priority-heading">
+                  <span>{label}</span>
+                  <output htmlFor={`priority-${key}`}>
+                    {priorities[key]}%
+                  </output>
                 </span>
                 <input
-                  id={`rating-${key}`}
+                  id={`priority-${key}`}
                   type="range"
-                  min="1"
-                  max="5"
-                  step="1"
-                  value={ratings[key]}
+                  min="0"
+                  max="100"
+                  step="5"
+                  value={priorities[key]}
                   onChange={(event) =>
-                    setRatings((currentRatings) => ({
-                      ...currentRatings,
+                    setPriorities((currentPriorities) => ({
+                      ...currentPriorities,
                       [key]: Number(event.target.value),
                     }))
                   }
@@ -84,35 +212,111 @@ function App() {
               </label>
             ))}
           </div>
-        </fieldset>
+          <p className="priority-note">
+            Sliders work independently — set any combination that feels right.
+          </p>
+        </section>
+      </div>
 
-        <button type="submit" disabled={!activityName.trim()}>
-          Add Activity
-        </button>
-      </form>
+      <section className="recommendation-section" aria-labelledby="results-title">
+        <div className="results-heading">
+          <div>
+            <span className="eyebrow">YOUR DECISION</span>
+            <h2 id="results-title">The best fit</h2>
+          </div>
+          <span className="option-count">
+            {activities.length} {activities.length === 1 ? "option" : "options"}
+          </span>
+        </div>
 
-      <section className="activities-section" aria-labelledby="activities-title">
-        <h2 id="activities-title">My Activities</h2>
-        {activities.length === 0 ? (
-          <p className="empty-state">Your activities will appear here.</p>
+        {!recommendation ? (
+          <div className="empty-recommendation">
+            <span className="empty-icon" aria-hidden="true">
+              ✳
+            </span>
+            <h3>Your next move is waiting.</h3>
+            <p>Add at least one activity to see your personalized recommendation.</p>
+          </div>
         ) : (
-          <ul className="activity-list">
-            {activities.map((activity) => (
-              <li className="activity-item" key={activity.id}>
-                <h3>{activity.name}</h3>
-                <dl className="activity-ratings">
-                  {ratingOptions.map(({ key, label }) => (
-                    <div className="saved-rating" key={key}>
-                      <dt>{label}</dt>
-                      <dd>{activity[key]} / 5</dd>
+          <>
+            <article className="winner-card">
+              <div className="winner-topline">
+                <span className="winner-label">
+                  <span aria-hidden="true">✦</span> TOP RECOMMENDATION
+                </span>
+                <span className="match-badge">{recommendation.match}% match</span>
+              </div>
+              <h3>{recommendation.name}</h3>
+              <p className="winner-description">
+                This option lines up best with what matters to you right now.
+              </p>
+
+              <div className="score-divider" />
+              <div className="score-heading">
+                <h4>Why it fits</h4>
+                <span>Fit score out of 10</span>
+              </div>
+              <div className="score-grid">
+                {ratingOptions.map(({ key, label }) => {
+                  const score = getFitScore(recommendation, key);
+                  return (
+                    <div className="score-item" key={key}>
+                      <div className="score-item-heading">
+                        <span>{label}</span>
+                        <strong>{score}/10</strong>
+                      </div>
+                      <div
+                        className="score-track"
+                        role="meter"
+                        aria-label={`${label} fit`}
+                        aria-valuemin={0}
+                        aria-valuemax={10}
+                        aria-valuenow={score}
+                      >
+                        <span style={{ width: `${score * 10}%` }} />
+                      </div>
                     </div>
-                  ))}
-                </dl>
-              </li>
-            ))}
-          </ul>
+                  );
+                })}
+              </div>
+              <p className="score-footnote">
+                For cost, time, and energy, a higher fit score means less effort
+                or expense.
+              </p>
+            </article>
+
+            <section className="options-section" aria-labelledby="options-title">
+              <div className="options-heading">
+                <h3 id="options-title">All your options</h3>
+                <span>Sorted by match</span>
+              </div>
+              <ul className="option-list">
+                {rankedActivities.map((activity, index) => (
+                  <li className="option-row" key={activity.id}>
+                    <span className="option-rank">
+                      {index === 0 ? "✦" : String(index + 1).padStart(2, "0")}
+                    </span>
+                    <span className="option-name">{activity.name}</span>
+                    <span className="option-match">{activity.match}%</span>
+                    <button
+                      className="remove-button"
+                      type="button"
+                      aria-label={`Remove ${activity.name}`}
+                      onClick={() => removeActivity(activity.id)}
+                    >
+                      ×
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </>
         )}
       </section>
+
+      <footer className="page-footer">
+        A little clarity can change the whole day.
+      </footer>
     </main>
   );
 }
