@@ -107,9 +107,9 @@ function App() {
           <span />
           <span />
         </div>
-        <span className="eyebrow">YOUR PERSONAL DECISION TOOL</span>
-        <h1>Make your next move.</h1>
-        <p>Weigh your options. Find what feels right for right now.</p>
+        <span className="eyebrow">PERSONAL DECISION TOOL</span>
+        <h1>What to do next?</h1>
+        <p>Weigh your options and find what feels right for right now.</p>
       </header>
 
       <div className="workspace">
@@ -315,7 +315,7 @@ function App() {
       </section>
 
       <footer className="page-footer">
-        A little clarity can change the whole day.
+        a little clarity can change the whole day!
       </footer>
     </main>
   );
