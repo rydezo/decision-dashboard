@@ -1,4 +1,5 @@
 # Decision Dashboard
+https://rydezo.github.io/decision-dashboard/
 
 A small decision-making tool that helps turn an overwhelming to-do list into a clear, personal recommendation.
 
@@ -83,52 +84,6 @@ src/
 └── types.ts     # Activity data type
 ```
 
-## Run Locally
-
-### Requirements
-
-- Node.js
-- npm
-
-### Steps
-
-```powershell
-npm install
-npm run dev
-```
-
-Open the local address printed by Vite, usually `http://localhost:5173`.
-
-## Available Scripts
-
-```powershell
-npm run dev    # Start the development server
-npm run build  # Type-check and create a production build
-npm run lint   # Run ESLint
-npm run preview # Preview the production build locally
-```
-
-## Production Build
-
-```powershell
-npm run build
-```
-
-The generated site will be placed in the `dist/` directory.
-
-## GitHub Pages
-
-For a project at `https://github.com/rydezo/decision-dashboard`, add this setting to `vite.config.ts`:
-
-```ts
-export default defineConfig({
-  base: "/decision-dashboard/",
-  plugins: [react()],
-})
-```
-
-Then deploy the contents of `dist/` using GitHub Pages or a GitHub Actions Pages workflow.
-
 ## Future Improvements
 
 - Save activities and priorities in local storage
@@ -150,7 +105,3 @@ This project helped connect core programming concepts to a visible, useful outco
 - Designing responsive layouts
 - Iterating from a generic template toward a branded product
 - Using build and lint tools to verify implementation quality
-
-## Author
-
-Created by **Ryder Ortiz** as a student project exploring how software, thoughtful design, and simple decision science can create practical impact.
