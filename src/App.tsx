@@ -108,8 +108,8 @@ function App() {
           <span />
         </div>
         <span className="eyebrow">PERSONAL DECISION TOOL</span>
-        <h1>What to do next?</h1>
-        <p>Weigh your options and find what feels right for right now.</p>
+        <h1>what to do next?</h1>
+        <p>weigh your options and find what feels right for right now.</p>
       </header>
 
       <div className="workspace">
@@ -155,6 +155,13 @@ function App() {
                       max="10"
                       step="1"
                       value={ratings[key]}
+                      style={{
+                        background: `linear-gradient(to right, var(--accent) 0%, var(--accent) ${
+                          ((ratings[key] - 1) / 9) * 100
+                        }%, var(--track) ${
+                          ((ratings[key] - 1) / 9) * 100
+                        }%, var(--track) 100%)`,
+                      }}
                       onChange={(event) =>
                         setRatings((currentRatings) => ({
                           ...currentRatings,
@@ -202,6 +209,13 @@ function App() {
                   max="100"
                   step="5"
                   value={priorities[key]}
+                  style={{
+                    background: `linear-gradient(to right, var(--accent) 0%, var(--accent) ${
+                      priorities[key]
+                    }%, var(--track) ${
+                      priorities[key]
+                    }%, var(--track) 100%)`,
+                  }}
                   onChange={(event) =>
                     setPriorities((currentPriorities) => ({
                       ...currentPriorities,

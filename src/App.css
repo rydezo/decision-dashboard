@@ -26,6 +26,7 @@
   border: 1px solid var(--border);
   border-radius: 11px;
   background: var(--surface);
+  box-shadow: 0 6px 16px var(--accent-glow);
 }
 
 .brand-mark span {
@@ -81,7 +82,21 @@
   border: 1px solid var(--border);
   border-radius: 16px;
   background: var(--surface);
-  box-shadow: 0 8px 28px rgba(34, 26, 54, 0.035);
+  box-shadow:
+    0 10px 30px rgba(36, 78, 138, 0.045),
+    0 1px 2px rgba(36, 78, 138, 0.025);
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease;
+}
+
+.panel:hover {
+  border-color: var(--accent-border);
+  box-shadow:
+    0 14px 34px rgba(36, 78, 138, 0.065),
+    0 1px 2px rgba(36, 78, 138, 0.04);
+  transform: translateY(-1px);
 }
 
 .section-heading {
@@ -208,12 +223,37 @@
 
 .rating-control input,
 .priority-control input {
+  appearance: none;
+  -webkit-appearance: none;
   width: 100%;
-  height: 5px;
+  height: 6px;
   margin: 5px 0;
+  border: 0;
   border-radius: 99px;
-  accent-color: var(--accent);
+  background: var(--track);
   cursor: pointer;
+}
+
+.rating-control input::-webkit-slider-thumb,
+.priority-control input::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  border: 3px solid var(--surface);
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 2px 8px rgba(47, 111, 237, 0.28);
+}
+
+.rating-control input::-moz-range-thumb,
+.priority-control input::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+  border: 3px solid var(--surface);
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 2px 8px rgba(47, 111, 237, 0.28);
 }
 
 .primary-button {
@@ -233,12 +273,14 @@
   font-size: 13px;
   font-weight: 650;
   cursor: pointer;
+  box-shadow: 0 7px 16px rgba(47, 111, 237, 0.18);
   transition: transform 150ms ease, background 150ms ease;
 }
 
 .primary-button:hover:not(:disabled) {
   transform: translateY(-1px);
   background: var(--accent-hover);
+  box-shadow: 0 10px 20px rgba(47, 111, 237, 0.24);
 }
 
 .primary-button > span {
@@ -316,6 +358,9 @@
   border: 1px dashed var(--border);
   border-radius: 16px;
   text-align: center;
+  background:
+    linear-gradient(135deg, rgba(47, 111, 237, 0.018), transparent 70%),
+    var(--surface);
 }
 
 .empty-icon {
@@ -351,7 +396,7 @@
   background:
     radial-gradient(ellipse at 92% 0%, var(--accent-glow), transparent 38%),
     var(--surface);
-  box-shadow: 0 12px 34px rgba(75, 43, 122, 0.07);
+  box-shadow: 0 12px 34px rgba(36, 78, 138, 0.09);
 }
 
 .winner-topline,
@@ -504,6 +549,18 @@
   align-items: center;
   gap: 12px;
   border-top: 1px solid var(--border);
+  transition:
+    margin 150ms ease,
+    padding 150ms ease,
+    background 150ms ease,
+    border-radius 150ms ease;
+}
+
+.option-row:hover {
+  margin-inline: -8px;
+  padding-inline: 8px;
+  border-radius: 9px;
+  background: var(--accent-soft);
 }
 
 .option-rank {
